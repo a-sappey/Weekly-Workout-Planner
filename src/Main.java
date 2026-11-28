@@ -6,6 +6,7 @@ public class Main {
         int hoursInput = 0;
         boolean valid = false;
 
+        //Keep trying until valid input
         while (!valid) {
             try {
                 hoursInput = Integer.parseInt(IO.readln("Enter an integer value between 8 and 15\n"));
@@ -19,7 +20,7 @@ public class Main {
             }
         }
 
-        //Race weekend selection
+        //Race weekend selection, save as boolean and day for later
         valid = false;
         boolean race = false;
         int raceSelection = -1;
@@ -112,7 +113,7 @@ public class Main {
         }
 
 
-        //Meet minimum time
+        //Meet minimum time, add to Z2 days
         int weekSum = 0;
 
         for (int i = 0; i < days.length; i++) {
@@ -169,8 +170,9 @@ public class Main {
                 } else {
                     warmup -= 2;
                 }
-
             }
+
+
 
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 Warmup\n" +
