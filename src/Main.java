@@ -12,7 +12,7 @@ public class Main {
         //Keep trying until valid input, bounds ensure reasonable time for each day
         while (!valid) {
             try {
-                hoursInput = Integer.parseInt(IO.readln("Enter an integer value between 8 and 15 (inclusive).\n"));
+                hoursInput = Integer.parseInt(IO.readln("Enter desired hours as an integer value between 8 and 15 (inclusive).\n"));
 
                 if (hoursInput >= 8 && hoursInput <= 15) {
                     valid = true;

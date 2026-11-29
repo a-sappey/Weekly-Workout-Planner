@@ -144,10 +144,15 @@ Percentage above Z2: 11.81%
 - [x] Basic plan creation and output logic
 - [x] Workout type selection support
 - [x] Race weekend support
-- [x] Stat summaries
+- [x] Stat summaries (Scheduled feature)
 - [ ] Storage and retrieval function
 - [ ] More schedule types ( <7 days/week)
 - [ ] Season planner
+
+## Demo
+
+Video Link:
+
 
 ## Author
 
