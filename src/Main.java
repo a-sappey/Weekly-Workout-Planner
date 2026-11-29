@@ -2,14 +2,14 @@ public class Main {
 
     public static void main(String[] args) {
 
-        //for stat-summary feature
+        //for stat-summary feature, initialize now for ease of use later
         int Z5Time = 0;
 
-        //Input
+        //Input saved as ints because it is easier than strings
         int hoursInput = 0;
         boolean valid = false;
 
-        //Keep trying until valid input
+        //Keep trying until valid input, bounds ensure reasonable time for each day
         while (!valid) {
             try {
                 hoursInput = Integer.parseInt(IO.readln("Enter an integer value between 8 and 15.\n"));
@@ -23,7 +23,7 @@ public class Main {
             }
         }
 
-        //Race weekend selection, save as boolean and day for later
+        //Race weekend selection, save as boolean and save day as int for later
         valid = false;
         boolean race = false;
         int raceSelection = -1;
@@ -38,6 +38,7 @@ public class Main {
                 if (raceSelection == 1) {
                     race = true;
 
+                    //Another loop to make sure user correctly selects a day and length
                     boolean validDayLength = false;
 
                     //Error handling, keep trying until valid combo
@@ -82,7 +83,9 @@ public class Main {
         }
 
         //Assign time to days
+        //total minutes remaining to be assigned, used for each day calculation
         int totalMinutes = hoursInput * 60;
+        //desired minutes for the week, used later to ensure assigned times equal desired time
         int weekMinutes = totalMinutes;
 
         //Days stored as ints in array, easy for storage
@@ -120,7 +123,7 @@ public class Main {
         //Select Workouts loop condition
         valid = false;
 
-        //Set invalid by default to ensure input
+        //Set invalid by default to ensure input, workouts saved as ints
         int workoutOne = -1;
         int workoutTwo = -1;
 
@@ -141,13 +144,15 @@ public class Main {
                 IO.println("Invalid, try again.");
             }
 
+            //Only leave when both workouts are valid choices
             if ((workoutOne > 0 && workoutOne < 5) && (workoutTwo > 0 && workoutTwo < 5)) {
 
                 IO.println("Workouts chosen successfully.");
 
-                //Only leave when both workouts are valid choices
                 valid = true;
 
+            } else {
+                IO.println("Invalid, try again.");
             }
         }
 
@@ -159,10 +164,11 @@ public class Main {
             weekSum += days[i];
         }
 
-        //Add required time to Z2 days, skips race day if needed
+        //Add required time to Z2 days to meet desired time
         if (weekSum < weekMinutes) {
             while (weekSum < weekMinutes) {
 
+                //add to long ride day when under desired time by 5 minutes or less
                 if (weekMinutes - weekSum <= 5) {
                     days[2] += weekMinutes - weekSum;
                     weekSum += weekMinutes - weekSum;
@@ -172,6 +178,7 @@ public class Main {
                 for (int i = 0; i < days.length; i++) {
                     if (i == 0 || i == 2 || i == 4 || i == 6) {
 
+                        //Skip race day when adding time
                         if (race && raceDay == 1 && i == 6) {
                             continue;
                         }
@@ -208,7 +215,8 @@ public class Main {
             int targetTime = days[1];
             int actualTime = block + warmup + cooldown;
 
-            //Make actual time equal to desired
+            //Make actual time equal to desired, same logic is reused for every workout type
+            //add time to meet target
             while (targetTime > actualTime) {
                 if (targetTime - actualTime > 1) {
                     warmup += 1;
@@ -220,6 +228,7 @@ public class Main {
                 }
             }
 
+            //remove time to meet target
             while (targetTime < actualTime) {
                 if (actualTime - targetTime > 1) {
                     warmup -= 1;
@@ -231,6 +240,7 @@ public class Main {
                 }
             }
 
+            //Keep updating Z5 time according to workout type for stat summary
             Z5Time += block;
 
             //Output in required workout format
@@ -337,6 +347,8 @@ public class Main {
         if (workoutOne == 4) {
 
             int blockMinutes = (int) (days[1] * 0.4);
+
+            //split warmup and cooldown later to avoid drastic difference (each rep is 12 minutes)
             int warmCoolPool = (int) (days[1] * 0.6);
 
             while (blockMinutes % 12 != 0) {
@@ -373,7 +385,7 @@ public class Main {
                 }
             }
 
-            //Extra 3 seconds per interval for conversion math (assumed ramp up period)
+            //Extra 3 seconds per interval for simpler conversion (sec -> min) math (assumed ramp up period)
             Z5Time += (intervalCount * 10 * 18) / 60;
 
             IO.println();
@@ -389,6 +401,7 @@ public class Main {
 
 
         //Workout Two
+        //Uses same logic as workout one
         if (workoutTwo == 1) {
 
             int block = (int) (days[3] * 0.5);
@@ -572,7 +585,7 @@ public class Main {
         IO.println();
         IO.println("Day 5:\n" + days[4] + " minutes Z2");
 
-        //Day 6
+        //Day 6, check for race day
         if (race && raceDay == 0) {
             IO.println();
             IO.println("Day 6:\n" + "15 minute warmup\n" + "Race (" + (raceLength - 30) +
@@ -583,7 +596,7 @@ public class Main {
         }
 
 
-        //Day 7
+        //Day 7, check for race day
         if (race && raceDay == 1) {
             IO.println();
             IO.println("Day 7:\n" + "15 minute warmup\n" + "Race (" + (raceLength - 30) +
@@ -602,7 +615,7 @@ public class Main {
         //Find percentage of time above Z2
         //0.0 added to Z5Time for double division
         double Z5proportion = ((Z5Time + 0.0) / weekSum) * 100;
-        IO.println("Percentage above Z2: " + String.format("%.2f", Z5proportion));
+        IO.println("Percentage above Z2: " + String.format("%.2f", Z5proportion) + "%");
 
     }
 }
