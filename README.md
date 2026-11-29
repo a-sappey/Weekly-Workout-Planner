@@ -78,7 +78,7 @@ java Main.java
 
 The first prompt will ask for the desired hours:
 ```bash
-Enter an integer value between 8 and 15.
+Enter an integer value between 8 and 15 (inclusive).
 12
 ```
 
