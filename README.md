@@ -29,8 +29,11 @@ Supports race weekend selection and provides detailed statistics summary output.
 
 Step-by-step:
 
-NOTE: Only tested to work on Linux, setup instructions are for Ubuntu/Debian.
-NOTE: Requires Java 25 or newer to run, If installed Java version is older than Java 25, follow install instructions.
+> [!Warning]
+> Only tested to work on Linux, setup instructions are for Ubuntu/Debian.
+
+> [!NOTE]
+> Requires Java 25 or newer to run, If installed Java version is older than Java 25, follow install instructions.
 
 Install Java 25 if not already installed.
 To check if correct version of java is installed:
