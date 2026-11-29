@@ -78,7 +78,7 @@ java Main.java
 
 The first prompt will ask for the desired hours:
 ```bash
-Enter an integer value between 8 and 15 (inclusive).
+Enter desired hours as an integer value between 8 and 15 (inclusive).
 12
 ```
 
@@ -151,8 +151,7 @@ Percentage above Z2: 11.81%
 
 ## Demo
 
-Video Link:
-
+Video Link: https://youtu.be/GJm_WbFBdtM
 
 ## Author
 
