@@ -9,14 +9,14 @@ public class Main {
         //Keep trying until valid input
         while (!valid) {
             try {
-                hoursInput = Integer.parseInt(IO.readln("Enter an integer value between 8 and 15\n"));
+                hoursInput = Integer.parseInt(IO.readln("Enter an integer value between 8 and 15.\n"));
 
                 if (hoursInput >= 8 && hoursInput <= 15) {
                     valid = true;
-                    IO.println("Accepted: " + hoursInput + " hours");
+                    IO.println("Accepted: " + hoursInput + " hours.");
                 }
             } catch (NumberFormatException e) {
-                IO.println("Invalid, try again");
+                IO.println("Invalid, try again.");
             }
         }
 
@@ -28,46 +28,78 @@ public class Main {
         int raceLength = 0;
 
         while (!valid) {
+            //Error handling
             try {
                 raceSelection = Integer.parseInt(IO.readln("Race Weekend?\n 0 - No\n 1 - Yes\n"));
 
                 if (raceSelection == 1) {
                     race = true;
-                    valid = true;
 
-                    raceDay = Integer.parseInt(IO.readln("Which day?\n 0 - Saturday\n 1 - Sunday\n"));
-                    raceLength = Integer.parseInt(IO.readln("How long?\n"));
+                    boolean validDay = false;
+                    boolean validLength = false;
+
+                    //Error handling, keep trying until valid combo
+                    while (!validDay || !validLength) {
+                        try {
+                            raceDay = Integer.parseInt(IO.readln("Which day?\n 0 - Saturday\n 1 - Sunday\n"));
+
+                            if (raceDay == 1 || raceDay == 0) {
+                                raceLength = Integer.parseInt(IO.readln("How long?\n"));
+
+                                if (raceLength > 0) {
+                                    //Valid input, begin to exit loops
+                                    validDay = true;
+                                    validLength = true;
+                                    IO.println("Race selection successful.");
+                                } else {
+                                    IO.println("Invalid, try again.");
+                                }
+                            } else {
+                                IO.println("Invalid, try again.");
+                            }
+                        } catch (NumberFormatException e) {
+                            IO.println("Invalid, try again.");
+                        }
+                    }
+
+                    //Add time for warmup + cooldown
                     raceLength += 30;
 
-                }
+                    //Set to exit loops
+                    valid = true;
 
-                if (raceSelection == 0) {
+                } else if (raceSelection == 0) {
                     race = false;
                     valid = true;
+                } else {
+                    IO.println("Invalid, try again.");
                 }
 
             } catch (NumberFormatException e) {
-                IO.println("Invalid, try again");
+                IO.println("Invalid, try again.");
             }
         }
 
         //Assign time to days
         int totalMinutes = hoursInput * 60;
         int weekMinutes = totalMinutes;
+
+        //Days stored as ints in array, easy for storage
         int[] days = new int[7];
 
+        //Assign times based on day of race, update total time to account for race time
         if (race) {
+
+            totalMinutes -= raceLength;
 
             if (raceDay == 0) {
                 days[5] = raceLength;
-                totalMinutes -= raceLength;
             } else {
                 days[5] = (int) (totalMinutes * 0.2);
             }
 
             if (raceDay == 1) {
                 days[6] = raceLength;
-                totalMinutes -= raceLength;
             } else {
                 days[6] = (int) (totalMinutes * 0.1);
             }
@@ -76,50 +108,56 @@ public class Main {
             days[6] = (int) (totalMinutes * 0.1);
         }
 
+        //Assign times to day based on proportion of remaining weekly time
         days[0] = (int) (totalMinutes * 0.11);
         days[1] = (int) (totalMinutes * 0.13);
         days[2] = (int) (totalMinutes * 0.22);
         days[3] = (int) (totalMinutes * 0.13);
         days[4] = (int) (totalMinutes * 0.11);
 
-        //Select Workouts
+        //Select Workouts loop condition
         valid = false;
 
+        //Set invalid by default to ensure input
         int workoutOne = -1;
         int workoutTwo = -1;
 
         while (!valid) {
+            //Error catching
             try {
                 workoutOne = Integer.parseInt((IO.readln("Select first workout type:\n" +
                         "1 - Tempo\n" + "2 - Intervals (short)\n" + "3 - Intervals (long)\n" + "4 - Short Sprints\n")));
 
             } catch (NumberFormatException e) {
-                IO.println("Invalid, try again");
+                IO.println("Invalid, try again.");
             }
 
             try {
                 workoutTwo = Integer.parseInt((IO.readln("Select second workout type:\n" +
                         "1 - Tempo\n" + "2 - Intervals (short)\n" + "3 - Intervals (long)\n" + "4 - Short Sprints\n")));
             } catch (NumberFormatException e) {
-                IO.println("Invalid, try again");
+                IO.println("Invalid, try again.");
             }
 
             if ((workoutOne > 0 && workoutOne < 5) && (workoutTwo > 0 && workoutTwo < 5)) {
 
-                IO.println("Workouts Chosen.");
+                IO.println("Workouts chosen successfully.");
+
+                //Only leave when both workouts are valid choices
                 valid = true;
 
             }
         }
 
-
-        //Meet minimum time, add to Z2 days
+        //Meet minimum time, add to Z2 days, avoid adding to race days (if applicable)
         int weekSum = 0;
 
+        //Get actual times from days
         for (int i = 0; i < days.length; i++) {
             weekSum += days[i];
         }
 
+        //Add required time to Z2 days, skips race day if needed
         if (weekSum < weekMinutes) {
             while (weekSum < weekMinutes) {
 
@@ -151,29 +189,47 @@ public class Main {
         IO.println();
         IO.println("Day 1:\n" + days[0] + " minutes Z2");
 
-
         // Workout One
         if (workoutOne == 1) {
 
+            //Assign each proportion of time
             int block = (int) (days[1] * 0.5);
             int warmup = (int) (days[1] * 0.25);
             int cooldown = (int) (days[1] * 0.25);
 
-            if (block % 5 != 0) {
+            //Make divisible by five for tempo block
+            while (block % 5 != 0) {
                 block += 1;
             }
 
-            while ((block + warmup + cooldown) > days[1]) {
-                if ((block + warmup + cooldown) - days[1] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            //Assign variables for minimum loops
+            int targetTime = days[1];
+            int actualTime = block + warmup + cooldown;
+
+            //Make actual time equal to desired
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = block + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = block + warmup + cooldown;
                 }
             }
 
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = block + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = block + warmup + cooldown;
+                }
+            }
 
-
+            //Output in required workout format
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 Warmup\n" +
                     block + " minutes tempo effort Z3/Z4\n" + cooldown + " minutes Z2 Cooldown");
@@ -181,17 +237,42 @@ public class Main {
 
         if (workoutOne == 2) {
 
-            int intervalCount = (int) (days[1] * 0.2);
             int blockMinutes = (int) (days[1] * 0.4);
             int warmup = (int) (days[1] * 0.3);
             int cooldown = (int) (days[1] * 0.3);
 
-            while ((blockMinutes + warmup + cooldown) > days[1]) {
-                if ((blockMinutes + warmup + cooldown) - days[1] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            //Make divisible by 2 for intervals
+            while (blockMinutes % 2 != 0) {
+                blockMinutes += 1;
+                warmup -= 1;
+            }
+
+            //Calculate number of intervals for output formatting
+            int intervalCount = blockMinutes / 2;
+
+            //Ensure calculated time equals target time
+            int targetTime = days[1];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
 
@@ -206,21 +287,39 @@ public class Main {
             int warmup = (int) (days[1] * 0.25);
             int cooldown = (int) (days[1] * 0.25);
 
-            if (blockMinutes % 7 != 0) {
+            //make divisible by 7 for intervals
+            while (blockMinutes % 7 != 0) {
                 blockMinutes += 1;
                 warmup -= 1;
             }
 
             int intervalCount = blockMinutes / 7;
 
-            while ((blockMinutes + warmup + cooldown) > days[1]) {
-                if ((blockMinutes + warmup + cooldown) - days[1] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            int targetTime = days[1];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
 
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 warmup\n" +
@@ -232,7 +331,7 @@ public class Main {
             int blockMinutes = (int) (days[1] * 0.4);
             int warmCoolPool = (int) (days[1] * 0.6);
 
-            if ((blockMinutes + 2) % 12 != 0) {
+            while (blockMinutes % 12 != 0) {
                 blockMinutes += 1;
                 warmCoolPool -= 1;
             }
@@ -241,12 +340,28 @@ public class Main {
             int warmup = warmCoolPool / 2;
             int cooldown = warmCoolPool / 2;
 
-            while ((blockMinutes + warmup + cooldown) > days[1]) {
-                if ((blockMinutes + warmup + cooldown) - days[1] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            int targetTime = days[1];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
 
@@ -269,18 +384,33 @@ public class Main {
             int warmup = (int) (days[3] * 0.25);
             int cooldown = (int) (days[3] * 0.25);
 
-            if (block % 5 != 0) {
+            while (block % 5 != 0) {
                 block += 1;
             }
 
-            while ((block + warmup + cooldown) > days[3]) {
-                if ((block + warmup + cooldown) - days[3] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
-                } else {
-                    warmup -= 2;
-                }
+            int targetTime = days[3];
+            int actualTime = block + warmup + cooldown;
 
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = block + warmup + cooldown;
+                } else {
+                    warmup += 1;
+                    actualTime = block + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = block + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = block + warmup + cooldown;
+                }
             }
 
             IO.println();
@@ -290,17 +420,39 @@ public class Main {
 
         if (workoutTwo == 2) {
 
-            int intervalCount = (int) (days[3] * 0.2);
             int blockMinutes = (int) (days[3] * 0.4);
             int warmup = (int) (days[3] * 0.3);
             int cooldown = (int) (days[3] * 0.3);
 
-            while ((blockMinutes + warmup + cooldown) > days[3]) {
-                if ((blockMinutes + warmup + cooldown) - days[3] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            while (blockMinutes % 2 != 0) {
+                blockMinutes += 1;
+                warmup -= 1;
+            }
+
+            int intervalCount = blockMinutes / 2;
+
+            int targetTime = days[3];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
 
@@ -315,19 +467,35 @@ public class Main {
             int warmup = (int) (days[3] * 0.25);
             int cooldown = (int) (days[3] * 0.25);
 
-            if (blockMinutes % 7 != 0) {
+            while (blockMinutes % 7 != 0) {
                 blockMinutes += 1;
                 warmup -= 1;
             }
 
             int intervalCount = blockMinutes / 7;
 
-            while ((blockMinutes + warmup + cooldown) > days[3]) {
-                if ((blockMinutes + warmup + cooldown) - days[3] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            int targetTime = days[3];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
 
@@ -341,7 +509,7 @@ public class Main {
             int blockMinutes = (int) (days[3] * 0.4);
             int warmCoolPool = (int) (days[3] * 0.6);
 
-            if ((blockMinutes + 2) % 12 != 0) {
+            while (blockMinutes % 12 != 0) {
                 blockMinutes += 1;
                 warmCoolPool -= 1;
             }
@@ -350,12 +518,28 @@ public class Main {
             int warmup = warmCoolPool / 2;
             int cooldown = warmCoolPool / 2;
 
-            while ((blockMinutes + warmup + cooldown) > days[3]) {
-                if ((blockMinutes + warmup + cooldown) - days[3] > 2) {
-                    warmup -= 1;
-                    cooldown -= 1;
+            int targetTime = days[3];
+            int actualTime = blockMinutes + warmup + cooldown;
+
+            while (targetTime > actualTime) {
+                if (targetTime - actualTime > 1) {
+                    warmup += 1;
+                    cooldown += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 } else {
-                    warmup -= 2;
+                    warmup += 1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                }
+            }
+
+            while (targetTime < actualTime) {
+                if (actualTime - targetTime > 1) {
+                    warmup -= 1;
+                    cooldown -=1;
+                    actualTime = blockMinutes + warmup + cooldown;
+                } else {
+                    warmup -= 1;
+                    actualTime = blockMinutes + warmup + cooldown;
                 }
             }
 
@@ -370,7 +554,6 @@ public class Main {
         IO.println("Day 5:\n" + days[4] + " minutes Z2");
 
         //Day 6
-
         if (race && raceDay == 0) {
             IO.println();
             IO.println("Day 6:\n" + "15 minute warmup\n" + "Race (" + (raceLength - 30) +
@@ -382,7 +565,6 @@ public class Main {
 
 
         //Day 7
-
         if (race && raceDay == 1) {
             IO.println();
             IO.println("Day 7:\n" + "15 minute warmup\n" + "Race (" + (raceLength - 30) +
@@ -392,6 +574,7 @@ public class Main {
             IO.println("Day 7:\n" + days[6] + " minutes Z2");
         }
 
+        //Output total
         IO.println("Week total minutes: " + weekSum);
 
     }
