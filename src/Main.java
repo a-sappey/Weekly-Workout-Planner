@@ -2,6 +2,9 @@ public class Main {
 
     public static void main(String[] args) {
 
+        //for stat-summary feature
+        int Z5Time = 0;
+
         //Input
         int hoursInput = 0;
         boolean valid = false;
@@ -35,11 +38,10 @@ public class Main {
                 if (raceSelection == 1) {
                     race = true;
 
-                    boolean validDay = false;
-                    boolean validLength = false;
+                    boolean validDayLength = false;
 
                     //Error handling, keep trying until valid combo
-                    while (!validDay || !validLength) {
+                    while (!validDayLength) {
                         try {
                             raceDay = Integer.parseInt(IO.readln("Which day?\n 0 - Saturday\n 1 - Sunday\n"));
 
@@ -48,8 +50,7 @@ public class Main {
 
                                 if (raceLength > 0) {
                                     //Valid input, begin to exit loops
-                                    validDay = true;
-                                    validLength = true;
+                                    validDayLength = true;
                                     IO.println("Race selection successful.");
                                 } else {
                                     IO.println("Invalid, try again.");
@@ -91,6 +92,7 @@ public class Main {
         if (race) {
 
             totalMinutes -= raceLength;
+            Z5Time += raceLength;
 
             if (raceDay == 0) {
                 days[5] = raceLength;
@@ -229,6 +231,8 @@ public class Main {
                 }
             }
 
+            Z5Time += block;
+
             //Output in required workout format
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 Warmup\n" +
@@ -276,6 +280,9 @@ public class Main {
                 }
             }
 
+            //Only count ON time
+            Z5Time += intervalCount;
+
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 warmup\n" +
                     intervalCount + " x minute on / minute off intervals\n" + cooldown + " minutes Z2 cooldown");
@@ -320,6 +327,7 @@ public class Main {
                 }
             }
 
+            Z5Time += intervalCount * 5;
 
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 warmup\n" +
@@ -364,6 +372,9 @@ public class Main {
                     actualTime = blockMinutes + warmup + cooldown;
                 }
             }
+
+            //Extra 3 seconds per interval for conversion math (assumed ramp up period)
+            Z5Time += (intervalCount * 10 * 18) / 60;
 
             IO.println();
             IO.println("Day 2:\n" + warmup + " minutes Z2 warmup\n" +
@@ -413,6 +424,8 @@ public class Main {
                 }
             }
 
+            Z5Time += block;
+
             IO.println();
             IO.println("Day 4:\n" + warmup + " minutes Z2 Warmup\n" +
                     block + " minutes tempo effort Z3/Z4\n" + cooldown + " minutes Z2 Cooldown");
@@ -456,6 +469,8 @@ public class Main {
                 }
             }
 
+            Z5Time += intervalCount;
+
             IO.println();
             IO.println("Day 4:\n" + warmup + " minutes Z2 warmup\n" +
                     intervalCount + " x minute on / minute off intervals\n" + cooldown + " minutes Z2 cooldown");
@@ -498,6 +513,8 @@ public class Main {
                     actualTime = blockMinutes + warmup + cooldown;
                 }
             }
+
+            Z5Time += intervalCount * 5;
 
             IO.println();
             IO.println("Day 4:\n" + warmup + " minutes Z2 warmup\n" +
@@ -543,6 +560,8 @@ public class Main {
                 }
             }
 
+            Z5Time += (intervalCount * 10 * 18) / 60;
+
             IO.println();
             IO.println("Day 4:\n" + warmup + " minutes Z2 warmup\n" +
                     intervalCount + " sets 10 x 15 second SS / 105 second rest, 2 minute rest between sets\n" +
@@ -574,8 +593,16 @@ public class Main {
             IO.println("Day 7:\n" + days[6] + " minutes Z2");
         }
 
-        //Output total
+        //Stat summary output
+        IO.println();
+        IO.println("Stat Summary:");
         IO.println("Week total minutes: " + weekSum);
+        IO.println("Minutes above Z2: " + Z5Time);
+
+        //Find percentage of time above Z2
+        //0.0 added to Z5Time for double division
+        double Z5proportion = ((Z5Time + 0.0) / weekSum) * 100;
+        IO.println("Percentage above Z2: " + String.format("%.2f", Z5proportion));
 
     }
 }
